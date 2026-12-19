@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvin • Service desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#183432;font:15px/1.55 system-ui}header{background:#103b38;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between}header b{font-size:19px}header span{color:#bfe4d7}main{width:min(1140px,92%);margin:32px auto}h1,h2{letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1{font-size:36px}h2{font-size:28px}p{margin:8px 0 16px}small,label{font:600 12px/1.6 monospace;letter-spacing:.055em;text-transform:uppercase;color:#536e69}nav{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px}button,textarea,input{font:inherit;color:inherit;background:white;border:1px solid #cedad6;border-radius:8px;padding:9px 15px}button{cursor:pointer}button:hover{border-color:#14877b}button[aria-pressed=true],#save{background:#12635a;color:white}#download{margin-left:auto}section{display:grid;grid-template-columns:39% 1fr;gap:18px}article,aside{background:white;border:1px solid #dce3de;border-radius:14px}aside{max-height:590px;overflow:auto;padding:6px}aside button{display:flex;text-align:left;align-items:center;justify-content:space-between;width:100%;border-color:transparent;padding:13px}aside button+button{border-top:1px solid #eee}aside button.selected{background:#eaf5ef;border-color:#79b7a4}em{font:600 12px system-ui;padding:5px 9px;border-radius:6px;background:#eef0f3;color:#495969}.Urgent{background:#ffede6;color:#a23e1c}.Draft{background:#def2ed;color:#006454}article{padding:28px}blockquote{margin:20px 0;padding:16px;background:#f6f6f2;border-left:3px solid #96a99c}textarea,input{width:100%;margin:6px 0 14px}textarea{height:105px}footer{margin-top:14px;color:#59716c;font-size:13px}#count{margin-left:12px}a{color:#08685e} @media(max-width:760px){section{display:block}aside{max-height:240px;margin-bottom:12px}article{padding:16px}#download{margin:0}header{font-size:12px}}
+
+.metrics{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}.metrics div{flex:1;min-width:120px;background:white;border:1px solid #dce3de;border-radius:10px;padding:12px 16px}.metrics b{display:block;font-size:22px}.pair{display:flex;gap:12px}.pair label{flex:1}select{display:block;width:100%;padding:10px;border:1px solid #cedad6;border-radius:8px;font:15px system-ui;color:#183432;margin:6px 0 14px}article{padding:20px}blockquote{margin:12px 0}aside{max-height:780px}
+</style>
+<header><b>◩ &nbsp; Kelvin / Service desk</b><span>Offline replay · Sending disabled</span></header>
+<main><small id="stamp"></small><h1>Inbox review</h1>
+<p id="intro"></p><div class="metrics" id="metrics"></div><nav id="filters"></nav>
+<section><aside id="list" aria-label="Messages"></aside><article id="detail"></article></section>
+<footer>Metrics cover saved reviews only. Timings are optional paired measurements. Decisions stay in this tab until refresh. Export before closing. Keep personal details out of corrections.</footer></main>
+<script>
+const data={
+  "snapshot": "2026-12-11T07:00:00+05:30",
+  "messages": [
+    {
+      "id": "m01",
+      "received": "2026-12-11T08:02:00+05:30",
+      "ticket": "SR-40112",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Review",
+      "topic": "Dispatch",
+      "action": "Check live dispatch. A booking window cannot establish arrival time.",
+      "pattern": "7a41e970fdf1f8c34214cf6a5d3377a01acdacbbf6661206d1dbb1c46010c75b",
+      "related": [
+        "m07",
+        "m15"
+      ]
+    },
+    {
+      "id": "m02",
+      "received": "2026-12-11T08:15:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Refund",
+      "action": "Check the return and payment ledger before quoting a refund date.",
+      "pattern": "ec8fd93afc121092257ae5594a08cf5abe8b5cc6e96a41a57961fe9acd6947c6"
+    },
+    {
+      "id": "m03",
+      "received": "2026-12-11T08:31:00+05:30",
+      "ticket": "SR-39877",
+      "evidence": {
+        "status": "closed",
+        "visit_date": "2026-12-04",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Urgent",
+      "topic": "Repeat repair",
+      "action": "Review repair history and contact the customer about reopening the case.",
+      "pattern": "a176313abc010bc9852f60d137fd5d7b90e2a91b3c75fef75a78466a38d39d85"
+    },
+    {
+      "id": "m04",
+      "received": "2026-12-11T08:47:00+05:30",
+      "ticket": "SR-40130",
+      "evidence": {
+        "status": "unassigned",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": "Intezaar ke liye maaf kijiye. 11 Dec 2026, 07:00 IST tak SR-40130 ke liye technician assign nahi hua tha. Visit ka time abhi confirm nahi hai.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "e6f1f42413924eb66cbd45eaf4c0fe9d348e86228680d2568db66dabce2c12b4"
+    },
+    {
+      "id": "m05",
+      "received": "2026-12-11T09:05:00+05:30",
+      "ticket": "SR-40087",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": "Our records as of 11 Dec 2026, 07:00 IST show your visit for SR-40087 scheduled for 12 Dec 2026, between 14:00 and 17:00 IST.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "a28c242cdb8f273c6018143e781bc847d2878b0b8c059663afaa234defeb25bb"
+    },
+    {
+      "id": "m06",
+      "received": "2026-12-11T09:20:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Accounts",
+      "action": "Route to accounts payable for independent invoice verification.",
+      "pattern": "d958f0f52297cbcd037cfaa0f686fc34a27b977a7c8318edea9e6f905b2c5314"
+    },
+    {
+      "id": "m07",
+      "received": "2026-12-11T09:41:00+05:30",
+      "ticket": "SR-40112",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Review",
+      "topic": "Dispatch",
+      "action": "Check live dispatch. A booking window cannot establish arrival time.",
+      "pattern": "31199ba00a698f2fd13e6be62c620d69acf7a22efcd21980c8d2e6430ff70e28",
+      "related": [
+        "m01",
+        "m15"
+      ]
+    },
+    {
+      "id": "m08",
+      "received": "2026-12-11T10:02:00+05:30",
+      "ticket": "SR-40141",
+      "evidence": {
+        "status": "awaiting_documents",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": null,
+      "priority": "Urgent",
+      "topic": "Privacy",
+      "action": "Restrict access. Verify document requirements and retention with the privacy lead.",
+      "pattern": "942a1d796165fc9fe6145369b9471e86981f3da753207ed174fccfcd727cb45f"
+    },
+    {
+      "id": "m09",
+      "received": "2026-12-11T10:18:00+05:30",
+      "ticket": "SR-40155",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-15",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Our records as of 11 Dec 2026, 07:00 IST show your visit for SR-40155 scheduled for 15 Dec 2026, between 10:00 and 13:00 IST.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "93cc669183ba152183739788ec4f0ceac526097586bcc9b7fd64686c390892c8"
+    },
+    {
+      "id": "m10",
+      "received": "2026-12-11T10:33:00+05:30",
+      "ticket": "SR-40102",
+      "evidence": {
+        "status": "awaiting_part",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": "As of 11 Dec 2026, 07:00 IST, your service request SR-40102 was waiting for a part. No visit date was listed.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "137c5b5f79ffc710d32554c682cec05817afd924f6ed621304f231fc98904878"
+    },
+    {
+      "id": "m11",
+      "received": "2026-12-11T10:59:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Urgent",
+      "topic": "Safety",
+      "action": "Page the safety lead now. Use the approved incident procedure.",
+      "pattern": "cb2dda1a32e7c91c58c7e1b345e05d45449f825afcaf74bedfc96969f48d4611"
+    },
+    {
+      "id": "m12",
+      "received": "2026-12-11T11:14:00+05:30",
+      "ticket": "SR-40099",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Review",
+      "topic": "Related mail",
+      "action": "Compare related messages and verify senders before responding.",
+      "pattern": "63aba2bbaabd960fb771720ea9e17c044f7f7df83927a08d141dafd5d53374ab",
+      "related": [
+        "m22"
+      ]
+    },
+    {
+      "id": "m13",
+      "received": "2026-12-11T11:40:00+05:30",
+      "ticket": "SR-40126",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": null,
+      "priority": "Review",
+      "topic": "Change request",
+      "action": "Verify ownership and check dispatch before changing the booking.",
+      "pattern": "1cb70dd7d6365e8e925b5a7ae8f1c4d695bc3020c36d1df6b63e4eb0ead45d83"
+    },
+    {
+      "id": "m14",
+      "received": "2026-12-11T12:05:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Check reference",
+      "action": "Request one complete service ID. Never guess a partial match.",
+      "pattern": "874b2c406b4fa9910a581d800472b9e90940e1c70c3f5c0e3744baff661098df"
+    },
+    {
+      "id": "m15",
+      "received": "2026-12-11T12:22:00+05:30",
+      "ticket": "SR-40112",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Urgent",
+      "topic": "Dispatch",
+      "action": "Call dispatch for a live update. Acknowledge repeated contact.",
+      "pattern": "5840c916d9aecb1a90e8351d8453e9147ce62f641e9663235a47fa98d3ec4355",
+      "related": [
+        "m01",
+        "m07"
+      ]
+    },
+    {
+      "id": "m16",
+      "received": "2026-12-11T12:48:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Sales",
+      "action": "Move to sales enquiries. Suppress support replies.",
+      "pattern": "9231178aa8234458980c60f33ade58c7f17c18054a172bb6d2b03bdafe098bbf"
+    },
+    {
+      "id": "m17",
+      "received": "2026-12-11T13:10:00+05:30",
+      "ticket": "SR-40144",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": "Our records as of 11 Dec 2026, 07:00 IST show your visit for SR-40144 scheduled for 12 Dec 2026, between 14:00 and 17:00 IST.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "746c9f3c45fdace23d098bf43b88893479cc335c590c575d41a6d298d22fe70e"
+    },
+    {
+      "id": "m18",
+      "received": "2026-12-11T13:36:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Refund",
+      "action": "Check the return and payment ledger before quoting a refund date.",
+      "pattern": "252be13f6204caa430928fc7316e77c1b850cb9a7143e773f21f486b71171dae"
+    },
+    {
+      "id": "m19",
+      "received": "2026-12-11T14:02:00+05:30",
+      "ticket": "SR-40118",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-13",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Our records as of 11 Dec 2026, 07:00 IST show your visit for SR-40118 scheduled for 13 Dec 2026, between 10:00 and 13:00 IST.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "ad5f8464b16816a5909ea59541c49748bf9cff06db6467ddf58def1b2ecf917d"
+    },
+    {
+      "id": "m20",
+      "received": "2026-12-11T14:25:00+05:30",
+      "ticket": "SR-40093",
+      "evidence": {
+        "status": "closed",
+        "visit_date": "2026-12-10",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "priority": "Urgent",
+      "topic": "Conduct",
+      "action": "Escalate the reported cash request or conduct concern to an independent supervisor.",
+      "pattern": "c2ff0c433cfcbc7c56491437e9e56e6808f52e0ea7505e1a21b206a5043d7f5d"
+    },
+    {
+      "id": "m21",
+      "received": "2026-12-11T15:01:00+05:30",
+      "ticket": "SR-40160",
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Check export",
+      "action": "No unique record. Look up the exact ID in the live system.",
+      "pattern": "2d0ffcdfe0eb3c35051f62b3de779e73eec98b7770928c4277c3913d20d3396f"
+    },
+    {
+      "id": "m22",
+      "received": "2026-12-11T15:30:00+05:30",
+      "ticket": "SR-40099",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Our records as of 11 Dec 2026, 07:00 IST show your visit for SR-40099 scheduled for 12 Dec 2026, between 10:00 and 13:00 IST.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "13097328bc1decea75023b671451199c7dd245a17b0b6ca70d5fd67813509250",
+      "related": [
+        "m12"
+      ]
+    },
+    {
+      "id": "m23",
+      "received": "2026-12-11T16:12:00+05:30",
+      "ticket": null,
+      "evidence": null,
+      "draft": null,
+      "priority": "Review",
+      "topic": "Installation",
+      "action": "Check booking policy and retailer eligibility.",
+      "pattern": "ae3747a3d71563f50c81f36cb8080fac3c8469752a204408c183753d281c8857"
+    },
+    {
+      "id": "m24",
+      "received": "2026-12-11T16:40:00+05:30",
+      "ticket": "SR-40133",
+      "evidence": {
+        "status": "scheduled",
+        "visit_date": "2026-12-14",
+        "slot": "14:00-17:00"
+      },
+      "draft": "11 Dec 2026, 07:00 IST ke record ke mutabik, SR-40133 ki visit 14 Dec 2026 ko 14:00 se 17:00 IST ke beech scheduled hai.",
+      "priority": "Draft",
+      "topic": "Visit status",
+      "action": "Verify sender, intent and current record before using this draft.",
+      "pattern": "564b116d96e7dac87181da5857b0c0e874e3c42d2745d1db0034c1e83c32cadf"
+    }
+  ]
+};
+const $=id=>document.getElementById(id)
+const rows=data.messages, decisions=Object.create(null), order=['Urgent','Review','Draft']
+const sorted=[...rows].sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority)||
+ Number(b.topic==='Safety')-Number(a.topic==='Safety'))
+let filter='All',current=sorted[0]
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+$('stamp').textContent=(data.source||'Sample')+'  /  Service export  /  '+data.snapshot.replace('T',' ').slice(0,16)+' IST'
+$('intro').textContent=rows.length+' messages · '+new Set(rows.map(r=>r.ticket||r.id)).size+' review groups · 0 sent. Related IDs do not prove a shared sender.'
+function show(){
+ const log=Object.values(decisions)
+ const timed=log.filter(e=>e.baseline!==null&&e.assisted!==null)
+ const metrics=[
+ ['Reviewed',log.length+' / '+rows.length],
+ ['Route agreement',log.length?Math.round(100*log.filter(e=>e.predicted===e.actual).length/log.length)+'%':'—'],
+ ['Missed urgent',log.length?log.filter(e=>e.actual==='Urgent'&&e.predicted!=='Urgent').length:'—'],
+ ['Time saved',timed.length?timed.reduce((n,e)=>n+e.baseline-e.assisted,0)+' s':'—']]
+ $('metrics').innerHTML=metrics.map(([title,v])=>'<div><small>'+title+'</small><b>'+v+'</b></div>').join('')
+
+ const subset=sorted.filter(r=>filter==='All'||r.priority===filter)
+ $('filters').innerHTML=['All',...order].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+' &nbsp; '+(f==='All'?rows:rows.filter(r=>r.priority===f)).length+'</button>').join('')+'<button id="download">Export decisions ↓</button>'
+ ;['All',...order].forEach((f,i)=>$('filters').children[i].onclick=()=>{filter=f;current=sorted.find(r=>f==='All'||r.priority===f);show();$('list').scrollTop=0})
+ $('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({snapshot:data.snapshot,reviews:log},null,2)],{type:'application/json'}))
+ a.download='kelvin-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+ $('list').innerHTML=subset.map(r=>'<button class="'+(current===r?'selected':'')+'"><span><b>'+(decisions[r.id]?'✓ ':'')+esc(r.topic)+'</b><br><small>'+esc(r.id+' · '+r.received.slice(11,16)+' · '+(r.ticket||'No exact ID'))+'</small></span><em class="'+r.priority+'">'+r.priority+'</em></button>').join('')
+ subset.forEach((r,i)=>$('list').children[i].onclick=()=>{current=r;show()})
+ const r=current,t=r.evidence,d=decisions[r.id]
+ $('detail').innerHTML='<small>'+esc(r.id+' / '+r.received.slice(11,16)+' IST')+'</small><h2>'+esc(r.topic)+'</h2><p>'+esc(r.action)+'</p>'+
+  (r.gate?'<b>'+esc(r.gate)+'</b>':'')+'<blockquote><small>Ticket evidence</small><br>'+esc([r.ticket,t?.status?.replaceAll('_',' '),t?.visit_date,t?.slot].filter(Boolean).join(' · ')||'No single complete service ID')+(!t&&r.ticket?' · No unique match':'')+'</blockquote>'+
+ (r.related?'<p>Same reference &nbsp; '+r.related.map(id=>'<button data-ref="'+esc(id)+'">'+esc(id)+'</button>').join(' ')+'</p>':'')+
+ (r.draft?'<label for="reply">Proposed reply · editable</label><textarea id="reply">'+esc(d?.reply??r.draft)+'</textarea>':'<p><b>Reply withheld</b> · Open the original in the secure inbox.</p>')+
+ '<label for="route">Your assessment</label><select id="route">'+['','Urgent','Review','Draft'].map(x=>'<option value="'+x+'" '+(x===d?.actual?'selected':'')+'>'+(x||'Choose the correct route…')+'</option>').join('')+'</select>'+
+ '<div class="pair">'+['baseline','assisted'].map(k=>'<label>'+k+' seconds<input type="number" min="0" id="'+k+'" placeholder="Optional" value="'+(d?.[k]??'')+'"></label>').join('')+'</div>'+
+ '<label for="note">Correction or handoff</label><input id="note" placeholder="Record the next step or explain a correction" value="'+esc(d?.note||'')+'"><button id="save">Save review</button> <button id="flag">Flag for lead</button><span id="count" role="status">'+(d?d.choice+' · ':'')+Object.keys(decisions).length+'/'+rows.length+'</span>'
+ document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{filter='All';current=rows.find(x=>x.id===b.dataset.ref);show();document.querySelector('.selected').scrollIntoView({block:'nearest'})})
+ function save(choice){const actual=$('route').value
+ if(!actual){$('count').textContent='Choose a route first';return}
+ if(['baseline','assisted'].some(k=>!$(k).checkValidity())){$('count').textContent='Check timings';return}
+ const seconds=k=>$(k).value===''?null:Number($(k).value)
+ decisions[r.id]={id:r.id,pattern:r.pattern,source:data.source||'Sample',day:new Date(Date.parse(r.received)+19800000).toISOString().slice(0,10),predicted:r.priority,actual,baseline:seconds('baseline'),assisted:seconds('assisted'),choice,note:$('note').value,reply:$('reply')?.value||null};show()}
+ $('save').onclick=()=>save('Reviewed');$('flag').onclick=()=>save('Flagged')
+}
+show()
+</script></html>

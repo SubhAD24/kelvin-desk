@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env*
+kelvin-review*.json
+private/
+*.local.json

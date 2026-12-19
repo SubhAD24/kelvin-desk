@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvin • Service desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#183432;font:15px/1.55 system-ui}header{background:#103b38;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between}header b{font-size:19px}header span{color:#bfe4d7}main{width:min(1140px,92%);margin:32px auto}h1,h2{letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1{font-size:36px}h2{font-size:28px}p{margin:8px 0 16px}small,label{font:600 12px/1.6 monospace;letter-spacing:.055em;text-transform:uppercase;color:#536e69}nav{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px}button,textarea,input{font:inherit;color:inherit;background:white;border:1px solid #cedad6;border-radius:8px;padding:9px 15px}button{cursor:pointer}button:hover{border-color:#14877b}button[aria-pressed=true],#save{background:#12635a;color:white}#download{margin-left:auto}section{display:grid;grid-template-columns:39% 1fr;gap:18px}article,aside{background:white;border:1px solid #dce3de;border-radius:14px}aside{max-height:590px;overflow:auto;padding:6px}aside button{display:flex;text-align:left;align-items:center;justify-content:space-between;width:100%;border-color:transparent;padding:13px}aside button+button{border-top:1px solid #eee}aside button.selected{background:#eaf5ef;border-color:#79b7a4}em{font:600 12px system-ui;padding:5px 9px;border-radius:6px;background:#eef0f3;color:#495969}.Urgent{background:#ffede6;color:#a23e1c}.Draft{background:#def2ed;color:#006454}article{padding:28px}blockquote{margin:20px 0;padding:16px;background:#f6f6f2;border-left:3px solid #96a99c}textarea,input{width:100%;margin:6px 0 14px}textarea{height:105px}footer{margin-top:14px;color:#59716c;font-size:13px}#count{margin-left:12px}a{color:#08685e} @media(max-width:760px){section{display:block}aside{max-height:240px;margin-bottom:12px}article{padding:16px}#download{margin:0}header{font-size:12px}}
+
+.metrics{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}.metrics div{flex:1;min-width:120px;background:white;border:1px solid #dce3de;border-radius:10px;padding:12px 16px}.metrics b{display:block;font-size:22px}.pair{display:flex;gap:12px}.pair label{flex:1}select{display:block;width:100%;padding:10px;border:1px solid #cedad6;border-radius:8px;font:15px system-ui;color:#183432;margin:6px 0 14px}article{padding:20px}blockquote{margin:12px 0}aside{max-height:780px}
+</style>
+<header><b>◩ &nbsp; Kelvin / Service desk</b><span>Offline replay · Sending disabled</span></header>
+<main><small id="stamp"></small><h1>Inbox review</h1>
+<p id="intro"></p><div class="metrics" id="metrics"></div><nav id="filters"></nav>
+<section><aside id="list" aria-label="Messages"></aside><article id="detail"></article></section>
+<footer>Metrics cover saved reviews only. Timings are optional paired measurements. Decisions stay in this tab until refresh. Export before closing. Keep personal details out of corrections.</footer></main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id)
+const rows=data.messages, decisions=Object.create(null), order=['Urgent','Review','Draft']
+const sorted=[...rows].sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority)||
+ Number(b.topic==='Safety')-Number(a.topic==='Safety'))
+let filter='All',current=sorted[0]
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+$('stamp').textContent=(data.source||'Sample')+'  /  Service export  /  '+data.snapshot.replace('T',' ').slice(0,16)+' IST'
+$('intro').textContent=rows.length+' messages · '+new Set(rows.map(r=>r.ticket||r.id)).size+' review groups · 0 sent. Related IDs do not prove a shared sender.'
+function show(){
+ const log=Object.values(decisions)
+ const timed=log.filter(e=>e.baseline!==null&&e.assisted!==null)
+ const metrics=[
+ ['Reviewed',log.length+' / '+rows.length],
+ ['Route agreement',log.length?Math.round(100*log.filter(e=>e.predicted===e.actual).length/log.length)+'%':'—'],
+ ['Missed urgent',log.length?log.filter(e=>e.actual==='Urgent'&&e.predicted!=='Urgent').length:'—'],
+ ['Time saved',timed.length?timed.reduce((n,e)=>n+e.baseline-e.assisted,0)+' s':'—']]
+ $('metrics').innerHTML=metrics.map(([title,v])=>'<div><small>'+title+'</small><b>'+v+'</b></div>').join('')
+
+ const subset=sorted.filter(r=>filter==='All'||r.priority===filter)
+ $('filters').innerHTML=['All',...order].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+' &nbsp; '+(f==='All'?rows:rows.filter(r=>r.priority===f)).length+'</button>').join('')+'<button id="download">Export decisions ↓</button>'
+ ;['All',...order].forEach((f,i)=>$('filters').children[i].onclick=()=>{filter=f;current=sorted.find(r=>f==='All'||r.priority===f);show();$('list').scrollTop=0})
+ $('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({snapshot:data.snapshot,reviews:log},null,2)],{type:'application/json'}))
+ a.download='kelvin-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+ $('list').innerHTML=subset.map(r=>'<button class="'+(current===r?'selected':'')+'"><span><b>'+(decisions[r.id]?'✓ ':'')+esc(r.topic)+'</b><br><small>'+esc(r.id+' · '+r.received.slice(11,16)+' · '+(r.ticket||'No exact ID'))+'</small></span><em class="'+r.priority+'">'+r.priority+'</em></button>').join('')
+ subset.forEach((r,i)=>$('list').children[i].onclick=()=>{current=r;show()})
+ const r=current,t=r.evidence,d=decisions[r.id]
+ $('detail').innerHTML='<small>'+esc(r.id+' / '+r.received.slice(11,16)+' IST')+'</small><h2>'+esc(r.topic)+'</h2><p>'+esc(r.action)+'</p>'+
+  (r.gate?'<b>'+esc(r.gate)+'</b>':'')+'<blockquote><small>Ticket evidence</small><br>'+esc([r.ticket,t?.status?.replaceAll('_',' '),t?.visit_date,t?.slot].filter(Boolean).join(' · ')||'No single complete service ID')+(!t&&r.ticket?' · No unique match':'')+'</blockquote>'+
+ (r.related?'<p>Same reference &nbsp; '+r.related.map(id=>'<button data-ref="'+esc(id)+'">'+esc(id)+'</button>').join(' ')+'</p>':'')+
+ (r.draft?'<label for="reply">Proposed reply · editable</label><textarea id="reply">'+esc(d?.reply??r.draft)+'</textarea>':'<p><b>Reply withheld</b> · Open the original in the secure inbox.</p>')+
+ '<label for="route">Your assessment</label><select id="route">'+['','Urgent','Review','Draft'].map(x=>'<option value="'+x+'" '+(x===d?.actual?'selected':'')+'>'+(x||'Choose the correct route…')+'</option>').join('')+'</select>'+
+ '<div class="pair">'+['baseline','assisted'].map(k=>'<label>'+k+' seconds<input type="number" min="0" id="'+k+'" placeholder="Optional" value="'+(d?.[k]??'')+'"></label>').join('')+'</div>'+
+ '<label for="note">Correction or handoff</label><input id="note" placeholder="Record the next step or explain a correction" value="'+esc(d?.note||'')+'"><button id="save">Save review</button> <button id="flag">Flag for lead</button><span id="count" role="status">'+(d?d.choice+' · ':'')+Object.keys(decisions).length+'/'+rows.length+'</span>'
+ document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{filter='All';current=rows.find(x=>x.id===b.dataset.ref);show();document.querySelector('.selected').scrollIntoView({block:'nearest'})})
+ function save(choice){const actual=$('route').value
+ if(!actual){$('count').textContent='Choose a route first';return}
+ if(['baseline','assisted'].some(k=>!$(k).checkValidity())){$('count').textContent='Check timings';return}
+ const seconds=k=>$(k).value===''?null:Number($(k).value)
+ decisions[r.id]={id:r.id,pattern:r.pattern,source:data.source||'Sample',day:new Date(Date.parse(r.received)+19800000).toISOString().slice(0,10),predicted:r.priority,actual,baseline:seconds('baseline'),assisted:seconds('assisted'),choice,note:$('note').value,reply:$('reply')?.value||null};show()}
+ $('save').onclick=()=>save('Reviewed');$('flag').onclick=()=>save('Flagged')
+}
+show()
+</script></html>
